@@ -1,14 +1,15 @@
 {
   "expo": {
-    "scheme": "your-app-scheme",
+    "scheme": "clarinetelite",
     "experiments": {
       "typedRoutes": true
     },
     "name": "Clarinet Elite",
-    "slug": "SHELFIE_APP",
+    "slug": "ClarinetElite",
+    "owner": "jaydenelitenguyen",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/img/clarinetLogo_dark.png",
+    "icon": "./assets/img/ClarinetElite_dark.png.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
@@ -51,13 +52,12 @@
       "expo-font",
       "expo-status-bar",
       "expo-asset",
-      "expo-audio",
       "react-native-audio-api"
     ],
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "0b0f64b8-b0c3-46d9-81f5-d15b28997d98"
+        "projectId": "6795c060-8636-41f2-8e00-f6d9e3cd0a4f"
       }
     }
   }

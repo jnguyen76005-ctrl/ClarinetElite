@@ -1,41 +1,97 @@
-import { Modal, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native'
+import {Alert, Modal, Pressable, StyleSheet, Text, useColorScheme, View} from 'react-native'
 import { useState } from 'react'
 import { useUser } from '../../hooks/useUser'
 
-import Spacer from "../../components/Spacer"
-import ThemedText from "../../components/ThemedText"
-import ThemedView from "../../components/ThemedView"
+import Spacer from '../../components/Spacer'
+import ThemedText from '../../components/ThemedText'
+import ThemedView from '../../components/ThemedView'
 import ThemedButton from '../../components/ThemedButton'
 import { Colors } from '../../constants/Colors'
 
 const Profile = () => {
-  const { logout, user } = useUser()
+  const { logout, deleteAccount, user } = useUser()
+
   const [aboutVisible, setAboutVisible] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
   const colorScheme = useColorScheme()
   const theme = Colors[colorScheme] ?? Colors.light
 
-  // Come back and review and look over 
+  // Ask for confirmation before deleting the account
+  const confirmDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account',
+      'Are you sure you want to permanently delete your account and all your saved music notes? This cannot be undone.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel'
+        },
+        {
+          text: 'Delete Account',
+          style: 'destructive',
+          onPress: async () => {
+            if (deleting) return
+
+            setDeleting(true)
+
+            try {
+              await deleteAccount()
+            } catch (error) {
+              Alert.alert(
+                'Deletion Failed',
+                error.message || 'Please try again.'
+              )
+            } finally {
+              setDeleting(false)
+            }
+          }
+        }
+      ]
+    )
+  }
 
   return (
     <ThemedView style={styles.container}>
 
       <ThemedText title={true} style={styles.heading}>
-        Welcome, {user.name}!
+        Welcome, {user?.name || user?.email || 'Musician'}!
       </ThemedText>
+
       <Spacer />
 
-      <ThemedText>Time to make TMEA All-State...</ThemedText>
+      <ThemedText>
+        Stay in time and Stay in tune!
+      </ThemedText>
+
       <Spacer />
 
-      <ThemedButton onPress={() => setAboutVisible(true)} accessibilityRole="button">
-        <Text style={styles.aboutButtonText}>About this Beta App</Text>
+      <ThemedButton
+        onPress={() => setAboutVisible(true)}
+        accessibilityRole="button"
+      >
+        <Text style={styles.aboutButtonText}>
+          About this App
+        </Text>
       </ThemedButton>
-      <Spacer />
 
-      <ThemedButton onPress={logout} style={styles.button}>
-        <Text style={{ color: '#f2f2f2' }}>Logout</Text>
+      <ThemedButton onPress={logout}>
+        <Text style={styles.buttonText}>
+          Logout
+        </Text>
       </ThemedButton>
 
+      {/* DELETE ACCOUNT BUTTON */}
+      <ThemedButton
+        onPress={confirmDeleteAccount}
+        disabled={deleting}
+        style={styles.deleteButton}
+        accessibilityRole="button"
+      >
+        <Text style={styles.buttonText}>
+          {deleting ? 'Deleting Account...' : 'Delete Account'}
+        </Text>
+      </ThemedButton>
 
       <Modal
         animationType="fade"
@@ -50,18 +106,39 @@ const Profile = () => {
             style={styles.backdrop}
             onPress={() => setAboutVisible(false)}
           />
-          <View style={[styles.modalCard, { backgroundColor: theme.uiBackground }]}>
+
+          <View
+            style={[
+              styles.modalCard,
+              { backgroundColor: theme.uiBackground }
+            ]}
+          >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close about dialog"
               onPress={() => setAboutVisible(false)}
               style={styles.closeButton}
             >
-              <Text style={[styles.closeText, { color: theme.title }]}>×</Text>
+              <Text
+                style={[
+                  styles.closeText,
+                  { color: theme.title }
+                ]}
+              >
+                ×
+              </Text>
             </Pressable>
-            <ThemedText title style={styles.modalTitle}>About this beta app</ThemedText>
+
+            <ThemedText title style={styles.modalTitle}>
+              About this beta app
+            </ThemedText>
+
             <ThemedText style={styles.modalMessage}>
-              HI, this is Jayden Nguyen here! This is a Clarinet app that I've been working on since Summer, but it's a work in progress. Learning react/expo from scratch sure does take time 😮‍💨 Anyways... Much love to everyone who is seeing this message. It means a lot. Thanks for downloading this app of mines ❤️ 
+              HI, this is Jayden Nguyen here! This is a Clarinet
+              app that I've been working on. Learning react/expo
+              does take time. Thank you to everyone who is
+              seeing this message. It means a lot.
+              Thanks for downloading this app.
             </ThemedText>
 
             <Spacer height={5} />
@@ -73,23 +150,25 @@ const Profile = () => {
             <Spacer height={5} />
 
             <ThemedText style={styles.modalMessage}>
-            • A Notes Feature For Music
+              • A Notes Feature For Music
             </ThemedText>
 
             <Spacer height={5} />
 
             <ThemedText style={styles.modalMessage}>
-             • A Tuner
+              • A Tuner
             </ThemedText>
 
             <Spacer height={5} />
 
             <ThemedText style={styles.modalMessage}>
-            • A Metranome
+              • A Metronome
             </ThemedText>
+
           </View>
         </View>
       </Modal>
+
     </ThemedView>
   )
 }
@@ -99,16 +178,23 @@ export default Profile
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   heading: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
     fontSize: 18,
-    textAlign: "center",
+    textAlign: 'center',
   },
   aboutButtonText: {
     color: '#f2f2f2',
+  },
+  buttonText: {
+    color: '#f2f2f2',
+  },
+  deleteButton: {
+    backgroundColor: '#c62828',
+    marginTop: 15,
   },
   modalContainer: {
     flex: 1,
