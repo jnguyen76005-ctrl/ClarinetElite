@@ -1,14 +1,31 @@
-import { StyleSheet, FlatList, Pressable } from 'react-native'
+import { StyleSheet, FlatList, Pressable, ActivityIndicator, Text } from 'react-native'
 import { useMusicNote } from '../../hooks/useMusicNote'
 import { Colors } from '../../constants/Colors'
 import Spacer from '../../components/Spacer'
 import ThemedText from '../../components/ThemedText'
 import ThemedView from '../../components/ThemedView'
 import ThemedCard from '../../components/ThemedCard'
-import { useRouter } from 'expo-router'
+import { useRouter, useFocusEffect } from 'expo-router'
+import { useCallback, useState } from 'react'
+import ThemedButton from '../../components/ThemedButton'
 
 const MusicNotes = () => {
-  const { MusicNote } = useMusicNote()
+  const { MusicNote, fetchMusicNote } = useMusicNote()
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [retry, setRetry] = useState(0)
+
+  useFocusEffect(useCallback(() => {
+    let active = true
+    setLoading(true)
+    setError(null)
+    fetchMusicNote().catch(error => {
+      if (active) setError(error.message || 'Unable to load notes')
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
+  }, [fetchMusicNote, retry]))
   const router = useRouter()
 
   return (
@@ -20,8 +37,16 @@ const MusicNotes = () => {
       </ThemedText>
 
       <Spacer />
+      {loading && <ActivityIndicator />}
+      {error && <ThemedView>
+        <ThemedText>{error}</ThemedText>
+        <ThemedButton onPress={() => setRetry(value => value + 1)}>
+          <Text style={{ color: "#fff" }}>Retry</Text>
+        </ThemedButton>
+      </ThemedView>}
       <FlatList
         data={MusicNote}
+        ListEmptyComponent={!loading && !error ? <ThemedText style={{ textAlign: "center" }}>No notes yet. Use Create to add one.</ThemedText> : null}
         keyExtractor={(item) => item.$id}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
