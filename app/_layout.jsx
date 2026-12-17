@@ -40,6 +40,15 @@ const RootLayout = () => {
                         }}
                     />
 
+                    <Stack.Screen
+                        name="Music/[id]" 
+                        options={{
+                        title: 'Music Note',
+                        headerShown: true,
+                        headerBackButtonDisplayMode: 'minimal'
+                        }}
+                    />
+
                 </Stack>
 
             </MusicNoteProvider>

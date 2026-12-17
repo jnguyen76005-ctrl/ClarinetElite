@@ -74,11 +74,7 @@ const DashboardLayout = () => {
         />
       )}} 
       />
-  
-     <Tabs.Screen 
-      name="Music/[id]"
-      options={{ href: null}}
-     />
+      
      </Tabs>
  
   )

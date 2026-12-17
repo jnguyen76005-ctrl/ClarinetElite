@@ -100,12 +100,13 @@ const MusicNotes = () => {
                 contentContainerStyle={styles.list}
 
                 renderItem={({ item }) => (
-                   <Pressable
-             onPress={() => router.push({
-                  pathname: '/(dashboard)/Music/[id]',
-                  params: { id: item.$id }
-                                          })}
+                 <Pressable
+    onPress={() => router.push({
+        pathname: '/Music/[id]',
+        params: { id: item.$id }
+    })}
 >
+
                         <ThemedCard style={styles.card}>
 
                             <ThemedText style={styles.title}>

@@ -1,16 +1,16 @@
 import { StyleSheet, View, Text, Alert } from 'react-native'
 import { useState, useEffect } from 'react'
-import { useMusicNote } from '../../../hooks/useMusicNote'
-import { Colors } from "../../../constants/Colors"
+import { useMusicNote } from '../../hooks/useMusicNote'
+import { Colors } from '../../constants/Colors'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 
 // themed components
-import ThemedText from "../../../components/ThemedText"
-import ThemedView from "../../../components/ThemedView"
-import ThemedCard from "../../../components/ThemedCard"
-import Spacer from "../../../components/Spacer"
-import ThemedButton from "../../../components/ThemedButton"
-import ThemedLoader from "../../../components/ThemedLoader"
+import ThemedText from '../../components/ThemedText'
+import ThemedView from '../../components/ThemedView'
+import ThemedCard from '../../components/ThemedCard'
+import Spacer from '../../components/Spacer'
+import ThemedButton from '../../components/ThemedButton'
+import ThemedLoader from '../../components/ThemedLoader'
 
 const MusicNoteDetails = () => {
   const [MusicNote, setMusicNote] = useState(null)
@@ -32,7 +32,7 @@ const [deleting, setDeleting] = useState(false)
     try {
 
         await deleteMusicNote(id)
-        router.replace('/MusicNotes')
+        router.back()
 
     } catch (error) {
 
@@ -83,7 +83,7 @@ if (error) {
             <ThemedText>{error}</ThemedText>
 
             <ThemedButton
-                onPress={() => router.replace('/MusicNotes')}
+                onPress={() => router.back()}
             >
                 <Text style={{ color: '#fff' }}>
                     Back to Music Notes
