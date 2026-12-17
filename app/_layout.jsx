@@ -12,7 +12,7 @@ const RootLayout = () => {
     return (
         <UserProvider>
             <MusicNoteProvider>
-        <StatusBar value="auto" />
+        <StatusBar style="auto" />
         <Stack screenOptions={{
             headerStyle: { backgroundColor: theme.navBackground },
             headerTintColor: theme.text,
