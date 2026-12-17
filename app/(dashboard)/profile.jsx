@@ -1,5 +1,6 @@
 import {Alert, Modal, Pressable, StyleSheet, Text, useColorScheme, View} from 'react-native'
 import { useState } from 'react'
+import { useRouter } from 'expo-router'
 import { useUser } from '../../hooks/useUser'
 
 import Spacer from '../../components/Spacer'
@@ -9,7 +10,8 @@ import ThemedButton from '../../components/ThemedButton'
 import { Colors } from '../../constants/Colors'
 
 const Profile = () => {
-  const { logout, deleteAccount, user } = useUser()
+  const { deleteAccount, user } = useUser()
+  const router = useRouter()
 
   const [aboutVisible, setAboutVisible] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -75,14 +77,14 @@ const Profile = () => {
         </Text>
       </ThemedButton>
 
-      <ThemedButton onPress={logout}>
+      <ThemedButton onPress={() => router.replace("/")}>
         <Text style={styles.buttonText}>
-          Logout
+          Back to Home
         </Text>
       </ThemedButton>
 
       {/* DELETE ACCOUNT BUTTON */}
-      <ThemedButton
+      {user && <ThemedButton
         onPress={confirmDeleteAccount}
         disabled={deleting}
         style={styles.deleteButton}
@@ -91,7 +93,7 @@ const Profile = () => {
         <Text style={styles.buttonText}>
           {deleting ? 'Deleting Account...' : 'Delete Account'}
         </Text>
-      </ThemedButton>
+      </ThemedButton>}
 
       <Modal
         animationType="fade"
