@@ -2,7 +2,8 @@
 import { createContext, useEffect, useState, useRef, useCallback } from 'react'
 import { account, functions } from '../lib/appwrite'
 import { ID } from 'react-native-appwrite'
-
+import { Alert } from 'react-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 // createContext() is a context object
 
@@ -10,7 +11,7 @@ import { ID } from 'react-native-appwrite'
 // createContext() creates a channel, not the actual user
 export const UserContext = createContext()
 const DELETE_ACCOUNT_FUNCTION_ID = 'delete-account'
-
+const CONSENT_KEY = 'musicNotesConsent'
 //explain this in them most teachable and detailed way possible for someone who is learnign React Native and Appwrite for the first time and is a new coder. 
 // is just a Reach component whose job is  to hold authentication state/functions
 
@@ -21,41 +22,96 @@ export function UserProvider( { children } ) {
 
     const sessionRequest = useRef(null)
 
+    function requestMusicNotesConsent() {
+    return new Promise((resolve) => {
+
+        Alert.alert(
+            'Enable Music Notes',
+
+            'Music Notes uses Appwrite anonymous authentication and cloud storage to save your practice notes. No email or password is required.',
+
+            [
+                {
+                    text: 'Not Now',
+                    style: 'cancel',
+                    onPress: () => resolve(false)
+                },
+                {
+                    text: 'Continue',
+                    onPress: () => resolve(true)
+                }
+            ],
+
+            { cancelable: false }
+        )
+    })
+}
+
 const ensureUser = useCallback(async () => {
+
     if (sessionRequest.current) {
         return sessionRequest.current
     }
 
     const request = (async () => {
+
         try {
+
+            // Check whether permission was previously granted
+            const consent = await AsyncStorage.getItem(CONSENT_KEY)
+
+            if (consent !== 'true') {
+
+                const accepted = await requestMusicNotesConsent()
+
+                if (!accepted) {
+                    throw new Error(
+                        'Enable Music Notes to use cloud storage.'
+                    )
+                }
+
+                await AsyncStorage.setItem(CONSENT_KEY, 'true')
+            }
+
             let current
 
             try {
+
                 current = await account.get()
+
             } catch (error) {
+
                 if (Number(error.code) !== 401) {
                     throw error
                 }
 
                 await account.createAnonymousSession()
+
                 current = await account.get()
             }
 
             setUser(current)
+
             return current
 
         } finally {
+
             setAuthChecked(true)
         }
+
     })()
 
     sessionRequest.current = request
 
     try {
+
         return await request
+
     } finally {
+
         sessionRequest.current = null
     }
+
 }, [])
 
     async function login(email, password) {
@@ -107,7 +163,10 @@ async function deleteAccount() {
       }
 
       // Account was deleted successfully
-      setUser(null)
+      // Account was deleted successfully
+setUser(null)
+
+await AsyncStorage.removeItem(CONSENT_KEY)
 
     } catch (error) {
       throw new Error(
@@ -116,25 +175,42 @@ async function deleteAccount() {
     }
   }
 
-    useEffect(() => {
+   useEffect(() => {
+
     let active = true
 
-    account.get()
-        .then(response => {
+    async function restoreSession() {
+
+        try {
+
+            const consent = await AsyncStorage.getItem(CONSENT_KEY)
+
+            if (consent !== 'true') return
+
+            const response = await account.get()
+
             if (active && !sessionRequest.current) {
                 setUser(previous => previous || response)
             }
-        })
-        .catch(() => {})
-        .finally(() => {
+
+        } catch (error) {
+
+            console.log(error.message)
+
+        } finally {
+
             if (active) {
                 setAuthChecked(true)
             }
-        })
+        }
+    }
+
+    restoreSession()
 
     return () => {
         active = false
     }
+
 }, [])
 
     // value = {{ users, login, register, logout }} is the onject being shared with those children

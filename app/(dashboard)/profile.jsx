@@ -1,4 +1,4 @@
-import {Alert, Modal, Pressable, StyleSheet, Text, useColorScheme, View} from 'react-native'
+import {Alert, Modal, Pressable, StyleSheet, Text, useColorScheme, View, Linking} from 'react-native'
 import { useState } from 'react'
 import { useUser } from '../../hooks/useUser'
 
@@ -71,6 +71,16 @@ const confirmDeleteAccount = () => {
       </ThemedText>
 
       <Spacer />
+
+<ThemedButton
+    onPress={() =>
+        Linking.openURL('https://github.com/jnguyen76005-ctrl/ClarinetElite/blob/main/privacy.html')
+    }
+>
+    <Text style={styles.buttonText}>
+        Privacy Policy
+    </Text>
+</ThemedButton>
 
       <ThemedButton
         onPress={() => setAboutVisible(true)}
