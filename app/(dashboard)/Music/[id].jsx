@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text } from 'react-native'
+import { StyleSheet, View, Text, Alert } from 'react-native'
 import { useState, useEffect } from 'react'
 import { useMusicNote } from '../../../hooks/useMusicNote'
 import { Colors } from "../../../constants/Colors"
@@ -15,26 +15,84 @@ import ThemedLoader from "../../../components/ThemedLoader"
 const MusicNoteDetails = () => {
   const [MusicNote, setMusicNote] = useState(null)
 
+  const [error, setError] = useState(null)
+const [deleting, setDeleting] = useState(false)
+
   const { id } = useLocalSearchParams()
+  console.log("Selected Music Note ID:", id)
   const { fetchMusicNoteById, deleteMusicNote } = useMusicNote()
   const router = useRouter()
 
-  const handleDelete = async () => {
-    await deleteMusicNote(id)
-    setMusicNote(null)
-    router.replace('/MusicNotes')
-  }
+ const handleDelete = async () => {
 
-  useEffect(() => {
-    async function loadMusicNote() {
-      const MusicNoteData = await fetchMusicNoteById(id)
-      setMusicNote(MusicNoteData)
+    if (deleting) return
+
+    setDeleting(true)
+
+    try {
+
+        await deleteMusicNote(id)
+        router.replace('/MusicNotes')
+
+    } catch (error) {
+
+        Alert.alert(
+            'Unable to delete note',
+            error.message || 'Please try again.'
+        )
+
+    } finally {
+
+        setDeleting(false)
+    }
+}
+useEffect(() => {
+
+    let active = true
+
+    setMusicNote(null)
+    setError(null)
+
+    if (typeof id !== 'string') {
+        setError('Music note not found')
+        return
     }
 
-    loadMusicNote()
+    fetchMusicNoteById(id)
+        .then(note => {
+            if (active) {
+                setMusicNote(note)
+            }
+        })
+        .catch(error => {
+            if (active) {
+                setError(error.message || 'Unable to load note')
+            }
+        })
 
-    return () => setMusicNote(null)
-  }, [id])
+    return () => {
+        active = false
+    }
+
+}, [id, fetchMusicNoteById])
+
+if (error) {
+    return (
+        <ThemedView safe={true} style={styles.container}>
+
+            <ThemedText>{error}</ThemedText>
+
+            <ThemedButton
+                onPress={() => router.replace('/MusicNotes')}
+            >
+                <Text style={{ color: '#fff' }}>
+                    Back to Music Notes
+                </Text>
+            </ThemedButton>
+
+        </ThemedView>
+    )
+}
 
   if (!MusicNote) {
     return (
@@ -57,9 +115,18 @@ const MusicNoteDetails = () => {
         <ThemedText>{MusicNote.description}</ThemedText>
       </ThemedCard>
 
-      <ThemedButton onPress={handleDelete} style={styles.delete}>
-        <Text style={{ color: '#fff', textAlign: 'center' }}>Delete MusicNote</Text>
-      </ThemedButton>
+     <ThemedButton
+
+    onPress={handleDelete}
+    disabled={deleting}
+    style={styles.delete}
+>
+
+    <Text style={{ color: '#fff', textAlign: 'center' }}>
+        {deleting ? 'Deleting...' : 'Delete MusicNote'}
+    </Text>
+
+</ThemedButton>
     </ThemedView>
   )
 }

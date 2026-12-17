@@ -7,7 +7,7 @@ import ThemedText from '../../components/ThemedText'
 import ThemedView from '../../components/ThemedView'
 import ThemedButton from '../../components/ThemedButton'
 import { Colors } from '../../constants/Colors'
-
+import { Link } from 'expo-router'
 const Profile = () => {
   const { logout, deleteAccount, user } = useUser()
 
@@ -17,39 +17,7 @@ const Profile = () => {
   const colorScheme = useColorScheme()
   const theme = Colors[colorScheme] ?? Colors.light
 
-  // Ask for confirmation before deleting the account
-  const confirmDeleteAccount = () => {
-    Alert.alert(
-      'Delete Account',
-      'Are you sure you want to permanently delete your account and all your saved music notes? This cannot be undone.',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel'
-        },
-        {
-          text: 'Delete Account',
-          style: 'destructive',
-          onPress: async () => {
-            if (deleting) return
 
-            setDeleting(true)
-
-            try {
-              await deleteAccount()
-            } catch (error) {
-              Alert.alert(
-                'Deletion Failed',
-                error.message || 'Please try again.'
-              )
-            } finally {
-              setDeleting(false)
-            }
-          }
-        }
-      ]
-    )
-  }
 
   return (
     <ThemedView style={styles.container}>
@@ -71,28 +39,11 @@ const Profile = () => {
         accessibilityRole="button"
       >
         <Text style={styles.aboutButtonText}>
-          About this App
+          About this App Right Now
         </Text>
       </ThemedButton>
 
-      <ThemedButton onPress={logout}>
-        <Text style={styles.buttonText}>
-          Logout
-        </Text>
-      </ThemedButton>
-
-      {/* DELETE ACCOUNT BUTTON */}
-      <ThemedButton
-        onPress={confirmDeleteAccount}
-        disabled={deleting}
-        style={styles.deleteButton}
-        accessibilityRole="button"
-      >
-        <Text style={styles.buttonText}>
-          {deleting ? 'Deleting Account...' : 'Delete Account'}
-        </Text>
-      </ThemedButton>
-
+  
       <Modal
         animationType="fade"
         transparent={true}
@@ -130,7 +81,7 @@ const Profile = () => {
             </Pressable>
 
             <ThemedText title style={styles.modalTitle}>
-              About this beta app
+              About this released app
             </ThemedText>
 
             <ThemedText style={styles.modalMessage}>
@@ -165,9 +116,14 @@ const Profile = () => {
               • A Metronome
             </ThemedText>
 
+
+
           </View>
         </View>
       </Modal>
+<Link href="/" style={styles.homeButton}>
+    <ThemedText>Back to Home</ThemedText>
+</Link>
 
     </ThemedView>
   )

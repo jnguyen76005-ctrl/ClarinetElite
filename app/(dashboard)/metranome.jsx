@@ -1,14 +1,24 @@
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
-import { View,Text, TextInput, Pressable, StyleSheet, useColorScheme,TouchableWithoutFeedback,Keyboard} from 'react-native'
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  StyleSheet,
+  useColorScheme,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Animated
+} from 'react-native'
 
 import { Colors } from '../../constants/Colors'
 
 import useMetronomeEngine from '../../hooks/useMetronomeEngine'
 
 export default function Metronome() {
-  // Use your app's existing light/dark theme.
+  // Light/dark theme.
   const colorScheme = useColorScheme()
   const theme = Colors[colorScheme] ?? Colors.light
 
@@ -16,9 +26,13 @@ export default function Metronome() {
   const [bpm, setBpm] = useState('100')
   const [beats, setBeats] = useState('4')
   const [playing, setPlaying] = useState(false)
-  const [currentBeat, setCurrentBeat] = useState(-1)
 
-  // Convert the text inputs into numbers.
+  // Animation value.
+  const beatScale = useRef(
+    new Animated.Value(1)
+  ).current
+
+  // Convert inputs into numbers.
   const bpmNumber = Number(bpm)
   const beatsNumber = Number(beats)
 
@@ -38,14 +52,41 @@ export default function Metronome() {
 
   const inputsValid = validBpm && validBeats
 
-  // native audio engine.
-  useMetronomeEngine(
+  // Get the current beat directly from the audio engine.
+  const currentBeat = useMetronomeEngine(
     inputsValid ? bpmNumber : 100,
     inputsValid ? beatsNumber : 4,
     playing && inputsValid
   )
 
-  // Play-Stop button.
+  // Animate the active circle.
+  useEffect(() => {
+    beatScale.stopAnimation()
+    beatScale.setValue(1)
+
+    if (!playing || currentBeat === -1) return
+
+    const animation = Animated.sequence([
+      Animated.timing(beatScale, {
+        toValue: 1.35,
+        duration: 80,
+        useNativeDriver: true,
+      }),
+
+      Animated.timing(beatScale, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ])
+
+    animation.start()
+
+    return () => animation.stop()
+
+  }, [currentBeat, beatScale, playing])
+
+  // Play-stop button.
   function togglePlaying() {
     if (!playing && !inputsValid) return
 
@@ -162,23 +203,31 @@ export default function Metronome() {
           </Text>
         )}
 
+        {/* Animated beat circles */}
         <View style={styles.beatRow}>
           {Array.from(
             {
-              length: validBeats
-                ? beatsNumber
-                : 4,
+              length: validBeats ? beatsNumber : 4,
             },
-            ( _ , index) => (
-              <View
+            (_, index) => (
+              <Animated.View
                 key={index}
                 style={[
                   styles.beatCircle,
                   {
                     backgroundColor:
-                      currentBeat === index
+                      playing && currentBeat === index
                         ? Colors.primary
                         : theme.uiBackground,
+
+                    transform: [
+                      {
+                        scale:
+                          playing && currentBeat === index
+                            ? beatScale
+                            : 1,
+                      },
+                    ],
                   },
                 ]}
               />
@@ -192,7 +241,7 @@ export default function Metronome() {
             { color: theme.text },
           ]}
         >
-          {currentBeat === -1
+          {!playing || currentBeat === -1
             ? 'Ready'
             : `Beat ${currentBeat + 1}`}
         </Text>
@@ -273,7 +322,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 10,
+    gap: 18,
     marginTop: 20,
   },
 
