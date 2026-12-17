@@ -17,7 +17,45 @@ const Profile = () => {
   const colorScheme = useColorScheme()
   const theme = Colors[colorScheme] ?? Colors.light
 
+const confirmDeleteAccount = () => {
+    Alert.alert(
+        'Delete Account and Data',
+        'This will permanently delete your guest account and all your saved music notes. This cannot be undone.',
+        [
+            {
+                text: 'Cancel',
+                style: 'cancel'
+            },
+            {
+                text: 'Delete',
+                style: 'destructive',
+                onPress: async () => {
+                    if (deleting) return
 
+                    setDeleting(true)
+
+                    try {
+                        await deleteAccount()
+
+                        Alert.alert(
+                            'Account Deleted',
+                            'Your account and saved data have been deleted.'
+                        )
+
+                    } catch (error) {
+                        Alert.alert(
+                            'Deletion Failed',
+                            error.message || 'Please try again.'
+                        )
+
+                    } finally {
+                        setDeleting(false)
+                    }
+                }
+            }
+        ]
+    )
+}
 
   return (
     <ThemedView style={styles.container}>
@@ -124,6 +162,20 @@ const Profile = () => {
 <Link href="/" style={styles.homeButton}>
     <ThemedText>Back to Home</ThemedText>
 </Link>
+
+{user && (
+    <ThemedButton
+        onPress={confirmDeleteAccount}
+        disabled={deleting}
+        style={styles.deleteButton}
+    >
+        <Text style={styles.buttonText}>
+            {deleting
+                ? 'Deleting...'
+                : 'Delete Account and Data'}
+        </Text>
+    </ThemedButton>
+)}
 
     </ThemedView>
   )
