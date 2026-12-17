@@ -2,7 +2,6 @@ import { Tabs } from "expo-router"
 import { useColorScheme } from "react-native"
 import { Colors } from "../../constants/Colors"
 import { Ionicons } from '@expo/vector-icons'
-import UserOnly from "../../components/auth/UserOnly"
 
 const DashboardLayout = () => {
     const colorScheme = useColorScheme()
@@ -11,7 +10,6 @@ const DashboardLayout = () => {
 
 
   return (
-    <UserOnly>
      <Tabs
        screenOptions={{ 
         headerShown: false, 
@@ -21,7 +19,7 @@ const DashboardLayout = () => {
          height: 90
         },
         tabBarActiveTintColor: theme.iconColorFocused,
-        tabBarInactiveTintcolor: theme.iconColor
+        tabBarInactiveTintColor: theme.iconColor
        }}   
     >  
 
@@ -81,7 +79,6 @@ const DashboardLayout = () => {
       options={{ href: null}}
      />
      </Tabs>
-    </UserOnly>
   )
 }
 

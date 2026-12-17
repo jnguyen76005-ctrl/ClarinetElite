@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableWithoutFeedback, Keyboard } from "react-native"
+import { StyleSheet, Text, TouchableWithoutFeedback, Keyboard, Alert } from "react-native"
 import { useMusicNote } from '../../hooks/useMusicNote'
 import {useRouter} from "expo-router"
 import {useState} from "react"
@@ -17,25 +17,19 @@ const Create = () => {
     const [loading, setLoading] = useState(false)
 
     const handleSubmit = async () => {
-         if (!title.trim() || !author.trim() || !description.trim()) return
-
-    setLoading(true)
-
-    await createMusicNote({ title, author, description})
-
-    // reset fields
-    setTitle("")
-    setAuthor("")
-    setDescription("")
-
-    // redirect
-    router.replace('/MusicNotes')
-
-
-    //reset loading state
-    setLoading(false)
-
-
+        if (loading || !title.trim() || !author.trim() || !description.trim()) return
+        setLoading(true)
+        try {
+            await createMusicNote({ title: title.trim(), author: author.trim(), description: description.trim() })
+            setTitle("")
+            setAuthor("")
+            setDescription("")
+            router.replace('/MusicNotes')
+        } catch (error) {
+            Alert.alert('Unable to save note', error.message || 'Please try again.')
+        } finally {
+            setLoading(false)
+        }
     }
 
     const { createMusicNote } = useMusicNote()
