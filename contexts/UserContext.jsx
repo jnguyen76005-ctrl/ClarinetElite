@@ -1,5 +1,5 @@
 // Context = shared information that components udnerneath it can access 
-import { createContext, useEffect, useState } from 'react'
+import { createContext, useEffect, useState, useRef, useCallback } from 'react'
 import { account, functions } from '../lib/appwrite'
 import { ID } from 'react-native-appwrite'
 
@@ -18,6 +18,35 @@ const DELETE_ACCOUNT_FUNCTION_ID = 'delete-account'
 export function UserProvider( { children } ) {
     const [user, setUser] = useState(null)
     const [authChecked, setAuthChecked] = useState(false)
+
+    const sessionRequest = useRef(null)
+
+    // Only create a guest account when Music Notes needs one.
+    const ensureUser = useCallback(async () => {
+        if (sessionRequest.current) return sessionRequest.current
+        const request = (async () => {
+            try {
+                let current
+                try {
+                    current = await account.get()
+                } catch (error) {
+                    if (Number(error.code) !== 401) throw error
+                    await account.createAnonymousSession()
+                    current = await account.get()
+                }
+                setUser(current)
+                return current
+            } finally {
+                setAuthChecked(true)
+            }
+        })()
+        sessionRequest.current = request
+        try {
+            return await request
+        } finally {
+            sessionRequest.current = null
+        }
+    }, [])
 
     async function login(email, password) {
        try {
@@ -39,7 +68,7 @@ export function UserProvider( { children } ) {
     }
 
      async function logout() {
-        await account.deleteSession('current')
+        await account.deleteSession({ sessionId: 'current' })
         setUser(null)
     }
 async function deleteAccount() {
@@ -77,25 +106,23 @@ async function deleteAccount() {
     }
   }
 
-    async function getInitialUserValue() {
-        try {
-            const response = await account.get()
-            setUser(response)
-        } catch (error){
-            setUser(null)
-        } finally {
-            // I dont care whether it worked or failed. Do this afterward. 
-            setAuthChecked(true)
-        }
-    }
-
-    useEffect(() =>  {
-       getInitialUserValue()
+    useEffect(() => {
+        // Restore a previous session, without requiring one to use the app.
+        let active = true
+        account.get()
+            .then(response => {
+                if (active && !sessionRequest.current) setUser(previous => previous || response)
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (active) setAuthChecked(true)
+            })
+        return () => { active = false }
     }, [])
 
     // value = {{ users, login, register, logout }} is the onject being shared with those children
     return (
-        <UserContext.Provider value={{ user, login, register, logout, deleteAccount, authChecked, name: user?.name, email: user?.email }}>
+        <UserContext.Provider value={{ user, login, register, logout, deleteAccount, authChecked, ensureUser, name: user?.name, email: user?.email }}>
             {children}
         </UserContext.Provider>
     )
